@@ -225,14 +225,27 @@ input,select,textarea{width:100%;font:16px Manrope,sans-serif;padding:10px 12px;
    Incolla qui l'oggetto firebaseConfig del tuo progetto Firebase per condividere i dati tra tutti.
    Se è null l'app funziona in "modalità prova": i dati restano solo su questo dispositivo.
    La chiave web di Firebase non è segreta: l'accesso ai dati è regolato dalle regole di Firestore. */
-const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAW5WZxhO8o8IOCmPOyfqkU8LoooUiv5uo",
-  authDomain: "campo-app-10f83.firebaseapp.com",
-  projectId: "campo-app-10f83",
-  storageBucket: "campo-app-10f83.firebasestorage.app",
-  messagingSenderId: "534987619251",
-  appId: "1:534987619251:web:caf5dc49e96283c99469c6"
+/* Ogni app ha il suo database: stesso codice, dati separati. Si sceglie con ?app=… nell'indirizzo. */
+const CAMPO_APPS = {
+  campo: { name: "Campo", title: "Campo – innaffiatura", apk: "campo.apk", ver: "version.json", firebase: {
+    apiKey: "AIzaSyAW5WZxhO8o8IOCmPOyfqkU8LoooUiv5uo",
+    authDomain: "campo-app-10f83.firebaseapp.com",
+    projectId: "campo-app-10f83",
+    storageBucket: "campo-app-10f83.firebasestorage.app",
+    messagingSenderId: "534987619251",
+    appId: "1:534987619251:web:caf5dc49e96283c99469c6" } },
+  valenzo: { name: "Orto ValEnzo", title: "Orto ValEnzo", apk: "orto-valenzo.apk", ver: "version-valenzo.json", firebase: {
+    apiKey: "AIzaSyBkOXtYV-jRdxBss6gjvTn3pjFmZgIAqP0",
+    authDomain: "orto-valenzo.firebaseapp.com",
+    projectId: "orto-valenzo",
+    storageBucket: "orto-valenzo.firebasestorage.app",
+    messagingSenderId: "299229954750",
+    appId: "1:299229954750:web:8c8e307b1e2b09df53d4ef" } }
 };
+const APP_ID = (() => { try { const q = new URLSearchParams(location.search).get('app'); return q && CAMPO_APPS[q] ? q : 'campo'; } catch (e) { return 'campo'; } })();
+const APP = CAMPO_APPS[APP_ID];
+const FIREBASE_CONFIG = APP.firebase;
+try { document.title = APP.title; if (APP_ID !== 'campo') { const m = document.querySelector('link[rel=manifest]'); if (m) m.href = 'manifest-' + APP_ID + '.webmanifest'; const ic = document.querySelector('link[rel=apple-touch-icon]'); if (ic) ic.href = 'icon-' + APP_ID + '-192.png'; } } catch (e) {}
 /* =================================== */
 if(!window.claude&&!/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)){(()=>{
   const load=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
@@ -857,17 +870,17 @@ refresh();
 
 
 /* ---------- aggiornamento automatico dell'app ---------- */
-const APK_URL='https://github.com/raccoltaalle-boop/campo-app/raw/dist/campo.apk';
+const APK_URL='https://github.com/raccoltaalle-boop/campo-app/raw/dist/'+APP.apk;
 const shellVer=(()=>{const m=navigator.userAgent.match(/CampoApp\/1\.(\d+)/);return m?+m[1]:0})();
 let apkLatest=0;
-async function checkShell(){if(!shellVer)return;try{const r=await fetch('https://raw.githubusercontent.com/raccoltaalle-boop/campo-app/dist/version.json?t='+Math.floor(Date.now()/6e4));const v=await r.json();apkLatest=+v.apk||0;
+async function checkShell(){if(!shellVer)return;try{const r=await fetch('https://raw.githubusercontent.com/raccoltaalle-boop/campo-app/dist/'+APP.ver+'?t='+Math.floor(Date.now()/6e4));const v=await r.json();apkLatest=+v.apk||0;
   if(apkLatest>shellVer){const n=$('#apkNote');n.hidden=false;n.innerHTML=`È disponibile la versione ${apkLatest} dell'app (hai la ${shellVer}). Chiudi l'app del tutto e riaprila per installarla, oppure <a href="${APK_URL}">scaricala qui</a>.`}}catch(e){}}
 {
   const live=/\.github\.io$/.test(location.hostname);let base=null,pending=false;
   const hash=async t=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return String(t.length)}};
   const latest=async()=>{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return hash(await r.text())};
   const busy=()=>!sh.hidden||mode!=='view'||!!E;
-  const apply=()=>{try{sessionStorage.setItem('campo-updated','1')}catch(e){}location.replace(location.pathname+'?v='+Date.now()+location.hash)};
+  const apply=()=>{try{sessionStorage.setItem('campo-updated','1')}catch(e){}location.replace(location.pathname+'?'+(APP_ID!=='campo'?'app='+APP_ID+'&':'')+'v='+Date.now()+location.hash)};
   async function checkUpdate(){
     if(!live||document.hidden)return;
     try{const h=await latest();if(base===null){base=h;return}

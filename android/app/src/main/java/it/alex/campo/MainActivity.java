@@ -25,7 +25,7 @@ import android.webkit.WebViewClient;
  */
 public class MainActivity extends Activity {
     static final String HOST = "raccoltaalle-boop.github.io";
-    static final String URL = "https://" + HOST + "/campo-app/";
+    static final String URL = BuildConfig.START_URL;
     static final int REQ_LOC = 7;
     static final int REQ_FILE = 8;
     static final long RELOAD_AFTER_MS = 6L * 60 * 60 * 1000; // ricarica l'interfaccia dopo 6 ore in background

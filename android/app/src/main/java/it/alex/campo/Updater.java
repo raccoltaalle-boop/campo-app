@@ -46,7 +46,7 @@ public class Updater {
         busy = true;
         new Thread(() -> {
             try {
-                JSONObject v = new JSONObject(new String(get(BASE + "version.json?t=" + System.currentTimeMillis()), StandardCharsets.UTF_8));
+                JSONObject v = new JSONObject(new String(get(BASE + BuildConfig.VERSION_FILE + "?t=" + System.currentTimeMillis()), StandardCharsets.UTF_8));
                 int apk = v.optInt("apk", 0);
                 String sha = v.optString("apkSha256", "");
                 String notes = v.optString("notes", "");
@@ -84,7 +84,7 @@ public class Updater {
         toast("Scarico l'aggiornamento…");
         new Thread(() -> {
             try {
-                byte[] apk = get(BASE + "campo.apk?t=" + System.currentTimeMillis());
+                byte[] apk = get(BASE + BuildConfig.APK_FILE + "?t=" + System.currentTimeMillis());
                 if (!sha.isEmpty() && !sha256(apk).equalsIgnoreCase(sha))
                     throw new Exception("file non integro, riprova tra qualche minuto");
                 PackageInstaller pi = act.getPackageManager().getPackageInstaller();

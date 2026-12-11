@@ -12,7 +12,6 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId 'it.alex.campo'
         minSdk 26
         targetSdk 34
         versionCode apkVersion
@@ -21,6 +20,27 @@ android {
 
     buildFeatures {
         buildConfig true
+    }
+
+    // Due app con lo stesso codice e database separati: Campo e Orto ValEnzo
+    flavorDimensions 'app'
+    productFlavors {
+        campo {
+            dimension 'app'
+            applicationId 'it.alex.campo'
+            resValue 'string', 'app_name', 'Campo'
+            buildConfigField 'String', 'START_URL', '"https://raccoltaalle-boop.github.io/campo-app/"'
+            buildConfigField 'String', 'APK_FILE', '"campo.apk"'
+            buildConfigField 'String', 'VERSION_FILE', '"version.json"'
+        }
+        valenzo {
+            dimension 'app'
+            applicationId 'it.alex.campo.valenzo'
+            resValue 'string', 'app_name', 'Orto ValEnzo'
+            buildConfigField 'String', 'START_URL', '"https://raccoltaalle-boop.github.io/campo-app/?app=valenzo"'
+            buildConfigField 'String', 'APK_FILE', '"orto-valenzo.apk"'
+            buildConfigField 'String', 'VERSION_FILE', '"version-valenzo.json"'
+        }
     }
 
     signingConfigs {

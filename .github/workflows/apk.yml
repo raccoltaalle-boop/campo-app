@@ -52,18 +52,26 @@ jobs:
         run: |
           set -e
           rm -rf /tmp/dist && mkdir -p /tmp/dist
-          cp app/build/outputs/apk/release/app-release.apk /tmp/dist/campo.apk
-          SHA=$(sha256sum /tmp/dist/campo.apk | cut -d' ' -f1)
           APK=$(cat app/version.txt)
           NOTES=$(cat NOVITA.txt 2>/dev/null || true)
-          python3 -c "import json,sys; json.dump({'apk':int(sys.argv[1]),'apkSha256':sys.argv[2],'notes':sys.argv[3],'required':True,'build':int(sys.argv[4])},open('/tmp/dist/version.json','w'),ensure_ascii=False,indent=1)" "$APK" "$SHA" "$NOTES" "${{ github.run_number }}"
-          cat /tmp/dist/version.json
+          pub() {  # $1 variante, $2 nome file apk, $3 file versione
+            cp "app/build/outputs/apk/$1/release/app-$1-release.apk" "/tmp/dist/$2"
+            SHA=$(sha256sum "/tmp/dist/$2" | cut -d' ' -f1)
+            python3 -c "import json,sys; json.dump({'apk':int(sys.argv[1]),'apkSha256':sys.argv[2],'notes':sys.argv[3],'required':True,'build':int(sys.argv[4])},open(sys.argv[5],'w'),ensure_ascii=False,indent=1)" "$APK" "$SHA" "$NOTES" "${{ github.run_number }}" "/tmp/dist/$3"
+            echo "- $2 · SHA-256 \`$SHA\`" >> /tmp/dist/elenco.txt
+          }
+          pub campo campo.apk version.json
+          pub valenzo orto-valenzo.apk version-valenzo.json
           cat > /tmp/dist/README.md <<MD
-          # Campo — APK
-          Scarica e installa: [campo.apk](https://github.com/${{ github.repository }}/raw/dist/campo.apk)
+          # APK
+          - Campo: [campo.apk](https://github.com/${{ github.repository }}/raw/dist/campo.apk)
+          - Orto ValEnzo: [orto-valenzo.apk](https://github.com/${{ github.repository }}/raw/dist/orto-valenzo.apk)
 
-          Build ${{ github.run_number }} · versione $(cat app/version.txt) · commit ${GITHUB_SHA::7} · SHA-256 \`$SHA\`
+          Build ${{ github.run_number }} · versione $APK · commit ${GITHUB_SHA::7}
+
+          $(cat /tmp/dist/elenco.txt)
           MD
+          rm /tmp/dist/elenco.txt
           cd /tmp/dist
           git init -q && git checkout -q -b dist && git add -A
           git -c user.name="campo-bot" -c user.email="campo-bot@users.noreply.github.com" commit -qm "APK build ${{ github.run_number }}"
